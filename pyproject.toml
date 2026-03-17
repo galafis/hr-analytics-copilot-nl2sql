@@ -1,0 +1,40 @@
+[project]
+name = "hr-analytics-copilot-nl2sql"
+version = "1.0.0"
+description = "HR Analytics Copilot — Natural Language to SQL for People Analytics"
+requires-python = ">=3.10"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 99
+fix = true
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "C4", "UP", "SIM", "RET",
+    "N", "S", "A", "COM", "PT",
+]
+ignore = [
+    "S101",     # assert in tests
+    "S603",     # subprocess without shell=True
+    "S608",     # SQL injection (we validate separately)
+    "COM812",   # trailing comma (formatter handles)
+    "RET504",   # unnecessary assignment before return
+    "S301",     # pickle (used for caching)
+    "UP007",    # X | Y union syntax (compat)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S106", "S608"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+filterwarnings = ["ignore::DeprecationWarning"]

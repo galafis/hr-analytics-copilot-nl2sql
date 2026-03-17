@@ -1,0 +1,39 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///data/raw/hr_analytics.db
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    volumes:
+      - hr-data:/app/data
+    networks:
+      - hr-net
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.dashboard
+    ports:
+      - "8501:8501"
+    environment:
+      - DATABASE_URL=sqlite:///data/raw/hr_analytics.db
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    volumes:
+      - hr-data:/app/data
+    depends_on:
+      - api
+    networks:
+      - hr-net
+    restart: unless-stopped
+
+volumes:
+  hr-data:
+
+networks:
+  hr-net:
+    driver: bridge
